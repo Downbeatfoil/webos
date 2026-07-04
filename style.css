@@ -1,0 +1,243 @@
+/* ===========================================================================
+   AkshOS — styles
+   A web desktop: wallpaper, draggable windows, taskbar, start menu.
+   Theming is driven by CSS variables on <body data-theme>.
+   =========================================================================== */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --taskbar-h: 48px;
+  --win-radius: 12px;
+  --accent: #4f8cff;
+  --text: #f2f5fa;
+  --text-dim: #aab3c2;
+  --win-bg: rgba(28, 32, 42, 0.82);
+  --win-head: rgba(44, 50, 64, 0.9);
+  --win-border: rgba(255, 255, 255, 0.12);
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Wallpapers — switched by data-theme on <body> */
+body { --wall: linear-gradient(135deg, #1e3c72, #2a5298 55%, #6a3093); }
+body[data-theme="sunset"] { --wall: linear-gradient(135deg, #ff6e7f, #bfe9ff); --accent: #ff7a59; }
+body[data-theme="forest"] { --wall: linear-gradient(135deg, #134e5e, #71b280); --accent: #3ddc84; }
+body[data-theme="mono"]   { --wall: linear-gradient(135deg, #232526, #414345); --accent: #9aa4b2; }
+body[data-theme="grape"]  { --wall: linear-gradient(135deg, #41295a, #2f0743); --accent: #b06ab3; }
+body[data-theme="candy"]  { --wall: linear-gradient(135deg, #f6d365, #fda085); --accent: #ff5e8a; }
+
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--wall);
+  background-size: cover;
+  color: var(--text);
+  user-select: none;
+}
+
+/* ---- Boot screen --------------------------------------------------------- */
+#boot {
+  position: fixed; inset: 0; z-index: 999;
+  display: grid; place-content: center; justify-items: center; gap: 14px;
+  background: radial-gradient(1000px 600px at 50% 30%, #223, #0a0d14);
+}
+.boot-logo { font-size: 64px; animation: float 2.4s ease-in-out infinite; }
+.boot-name { font-size: 30px; font-weight: 700; letter-spacing: .08em; }
+.boot-bar { width: 220px; height: 6px; border-radius: 99px; background: #ffffff22; overflow: hidden; }
+.boot-bar-fill { width: 0; height: 100%; background: var(--accent); animation: boot 1.8s ease forwards; }
+.boot-tip { color: var(--text-dim); font-size: 13px; }
+@keyframes boot { to { width: 100%; } }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* ---- Desktop ------------------------------------------------------------- */
+#desktop { position: fixed; inset: 0; }
+
+#desktop-icons {
+  position: absolute; top: 14px; left: 14px;
+  display: flex; flex-direction: column; flex-wrap: wrap; gap: 6px;
+  max-height: calc(100% - var(--taskbar-h) - 28px);
+}
+.desk-icon {
+  width: 88px; padding: 10px 6px; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  color: #fff; text-align: center; cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0,0,0,.6);
+}
+.desk-icon:hover, .desk-icon:focus { background: rgba(255,255,255,.15); outline: none; }
+.desk-icon .ico { font-size: 30px; }
+.desk-icon .lbl { font-size: 12px; line-height: 1.2; }
+
+/* ---- Windows ------------------------------------------------------------- */
+.window {
+  position: absolute; min-width: 240px; min-height: 140px;
+  background: var(--win-bg);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--win-border); border-radius: var(--win-radius);
+  box-shadow: var(--shadow); display: flex; flex-direction: column;
+  overflow: hidden; animation: pop .12s ease;
+}
+@keyframes pop { from { transform: scale(.97); opacity: .4; } }
+.window.maximized { border-radius: 0; }
+
+.win-head {
+  height: 38px; flex: 0 0 38px; display: flex; align-items: center; gap: 8px;
+  padding: 0 10px; background: var(--win-head); cursor: grab;
+  border-bottom: 1px solid var(--win-border);
+}
+.win-head:active { cursor: grabbing; }
+.win-lights { display: flex; gap: 8px; }
+.light { width: 13px; height: 13px; border-radius: 50%; border: none; cursor: pointer; }
+.light.close { background: #ff5f57; }
+.light.min { background: #febc2e; }
+.light.max { background: #28c840; }
+.light:hover { filter: brightness(1.15); }
+.win-title { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 7px; }
+.win-title .wt-ico { font-size: 15px; }
+
+.win-body { flex: 1 1 auto; overflow: auto; position: relative; }
+.resize-handle {
+  position: absolute; right: 0; bottom: 0; width: 18px; height: 18px;
+  cursor: nwse-resize; z-index: 5;
+  background: linear-gradient(135deg, transparent 50%, var(--win-border) 50%);
+}
+
+/* ---- Taskbar ------------------------------------------------------------- */
+#taskbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--taskbar-h);
+  display: flex; align-items: center; gap: 8px; padding: 0 10px;
+  background: rgba(16, 18, 26, 0.62);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--win-border); z-index: 500;
+}
+#start-btn {
+  display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px;
+  border: none; border-radius: 8px; background: var(--accent); color: #fff;
+  font-weight: 600; font-size: 14px; cursor: pointer;
+}
+#start-btn:hover { filter: brightness(1.08); }
+.start-glyph { font-size: 15px; }
+
+#task-buttons { display: flex; gap: 6px; flex: 1 1 auto; overflow: hidden; }
+.task-btn {
+  height: 34px; max-width: 190px; padding: 0 12px; border: 1px solid var(--win-border);
+  background: rgba(255,255,255,.06); color: var(--text); border-radius: 8px;
+  cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 7px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.task-btn.active { background: rgba(255,255,255,.18); border-color: var(--accent); }
+.task-btn:hover { background: rgba(255,255,255,.14); }
+
+#tray { display: flex; align-items: center; gap: 12px; color: var(--text); }
+#tray span { cursor: pointer; }
+#clock { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 66px; text-align: right; }
+
+/* ---- Start menu ---------------------------------------------------------- */
+#start-menu {
+  position: absolute; left: 10px; bottom: calc(var(--taskbar-h) + 8px);
+  width: 280px; padding: 14px; z-index: 600;
+  background: rgba(20, 23, 32, 0.92);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--win-border); border-radius: 14px; box-shadow: var(--shadow);
+  animation: pop .12s ease;
+}
+.start-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.start-avatar {
+  width: 38px; height: 38px; border-radius: 50%; background: var(--accent);
+  display: grid; place-content: center; font-weight: 700; color: #fff;
+}
+.start-user { font-weight: 600; }
+.start-sub { font-size: 12px; color: var(--text-dim); }
+#start-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.start-app {
+  display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 9px;
+  background: rgba(255,255,255,.05); color: var(--text); border: none; cursor: pointer;
+  font-size: 13px; text-align: left;
+}
+.start-app:hover { background: rgba(255,255,255,.14); }
+.start-app .ico { font-size: 17px; }
+.start-power {
+  width: 100%; padding: 9px; border: 1px solid var(--win-border); border-radius: 9px;
+  background: rgba(255,255,255,.05); color: var(--text); cursor: pointer; font-size: 13px;
+}
+.start-power:hover { background: rgba(255,255,255,.14); }
+
+/* ---- App-specific styling ------------------------------------------------ */
+.app-pad { padding: 14px; color: var(--text); }
+
+/* Terminal */
+.terminal {
+  height: 100%; background: #0b0e15; color: #d6e2ff; font-family: "Cascadia Code", "Consolas", monospace;
+  font-size: 13px; padding: 10px; overflow: auto; cursor: text; user-select: text;
+}
+.terminal .line { white-space: pre-wrap; word-break: break-word; }
+.terminal .prompt { color: var(--accent); }
+.term-input-row { display: flex; gap: 6px; }
+.term-input-row input {
+  flex: 1; background: transparent; border: none; color: #d6e2ff;
+  font-family: inherit; font-size: 13px; outline: none;
+}
+
+/* Notepad */
+.notepad { display: flex; flex-direction: column; height: 100%; }
+.notepad textarea {
+  flex: 1; width: 100%; resize: none; border: none; padding: 12px;
+  background: #12151d; color: #e8edf5; font-family: "Consolas", monospace; font-size: 14px;
+  outline: none; user-select: text;
+}
+.notepad .np-bar { padding: 6px 10px; font-size: 12px; color: var(--text-dim); background: var(--win-head); }
+
+/* Calculator */
+.calc { padding: 12px; display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.calc-screen {
+  background: #0d1017; border-radius: 8px; padding: 12px 14px; text-align: right;
+  font-size: 26px; font-variant-numeric: tabular-nums; min-height: 52px; overflow: hidden;
+  color: var(--text);
+}
+.calc-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.calc-grid button {
+  border: none; border-radius: 8px; font-size: 18px; cursor: pointer;
+  background: rgba(255,255,255,.08); color: var(--text);
+}
+.calc-grid button:hover { background: rgba(255,255,255,.18); }
+.calc-grid button.op { background: var(--accent); color: #fff; }
+.calc-grid button.wide { grid-column: span 2; }
+
+/* Files */
+.files { padding: 12px; }
+.files .path { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; }
+.file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.file-item {
+  padding: 10px 6px; border-radius: 9px; text-align: center; cursor: pointer;
+  display: flex; flex-direction: column; gap: 6px; align-items: center;
+}
+.file-item:hover { background: rgba(255,255,255,.12); }
+.file-item .fi { font-size: 30px; }
+.file-item .fn { font-size: 12px; }
+
+/* Settings */
+.settings { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.settings h3 { font-size: 14px; margin-bottom: 8px; color: var(--text-dim); font-weight: 600; }
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-swatch {
+  height: 56px; border-radius: 10px; cursor: pointer; border: 2px solid transparent;
+  display: flex; align-items: end; padding: 6px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px #0008;
+}
+.theme-swatch.active { border-color: #fff; }
+
+/* About */
+.about { padding: 18px; line-height: 1.6; }
+.about h2 { margin-bottom: 6px; }
+.about .muted { color: var(--text-dim); font-size: 13px; }
+.about ul { margin: 10px 0 0 18px; }
+.about a { color: var(--accent); }
+
+/* Snake game */
+.snake-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; height: 100%; }
+.snake-wrap canvas { background: #0b0e15; border-radius: 8px; touch-action: none; }
+.snake-info { font-size: 13px; color: var(--text-dim); }
+.snake-info b { color: var(--text); }
+
+/* Clock app */
+.clock-app { display: grid; place-content: center; gap: 6px; height: 100%; text-align: center; }
+.clock-time { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.clock-date { color: var(--text-dim); }

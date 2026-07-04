@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AkshOS — a web desktop</title>
+  <meta name="description" content="AkshOS: a tiny operating system that runs in your browser. Draggable windows, a terminal, notepad, calculator, a file explorer, Snake, and a theme switcher." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪟</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Boot screen -->
+  <div id="boot">
+    <div class="boot-logo">🪟</div>
+    <div class="boot-name">AkshOS</div>
+    <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+    <div class="boot-tip">booting your web desktop…</div>
+  </div>
+
+  <!-- Desktop -->
+  <main id="desktop" hidden>
+    <div id="desktop-icons"></div>
+
+    <!-- Windows get injected here -->
+    <div id="windows"></div>
+
+    <!-- Start menu -->
+    <div id="start-menu" hidden>
+      <div class="start-head">
+        <div class="start-avatar">A</div>
+        <div>
+          <div class="start-user">Akshaj</div>
+          <div class="start-sub">AkshOS 1.0</div>
+        </div>
+      </div>
+      <div id="start-apps"></div>
+      <button class="start-power" data-action="about">ℹ️ About AkshOS</button>
+    </div>
+
+    <!-- Taskbar -->
+    <footer id="taskbar">
+      <button id="start-btn" title="Start">
+        <span class="start-glyph">🪟</span> Start
+      </button>
+      <div id="task-buttons"></div>
+      <div id="tray">
+        <span id="tray-theme" title="Cycle wallpaper">🎨</span>
+        <span id="clock">--:--</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
