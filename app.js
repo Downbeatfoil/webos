@@ -599,6 +599,30 @@
   // -------------------------------------------------------------------------
   // Boot
   // -------------------------------------------------------------------------
+  function showLock() {
+    const lock = $("#lock");
+    lock.hidden = false;
+    const timeEl = $("#lock-time"), dateEl = $("#lock-date");
+    const tick = () => {
+      const d = new Date();
+      timeEl.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      dateEl.textContent = d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    };
+    tick();
+    const iv = setInterval(tick, 1000);
+
+    const unlock = () => {
+      clearInterval(iv);
+      document.removeEventListener("keydown", onKey);
+      lock.style.opacity = "0";
+      lock.style.transition = "opacity .35s";
+      setTimeout(() => { lock.hidden = true; $("#desktop").hidden = false; WM.open("about"); }, 350);
+    };
+    const onKey = (e) => { if (e.key === "Enter" || e.key === " ") unlock(); };
+    $("#lock-enter").addEventListener("click", unlock);
+    document.addEventListener("keydown", onKey);
+  }
+
   function boot() {
     setTheme(store.get("theme", "ocean"));
     buildDesktopIcons();
@@ -607,9 +631,7 @@
     setTimeout(() => {
       $("#boot").style.opacity = "0";
       $("#boot").style.transition = "opacity .4s";
-      setTimeout(() => { $("#boot").hidden = true; $("#desktop").hidden = false; }, 400);
-      // open a welcome window the first time
-      WM.open("about");
+      setTimeout(() => { $("#boot").hidden = true; showLock(); }, 400);
     }, 1900);
   }
 

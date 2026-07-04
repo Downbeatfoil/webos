@@ -6,6 +6,11 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* The `hidden` attribute must always win, even over ID rules that set display
+   (e.g. #boot/#lock use display:grid). Without this, a hidden-but-styled
+   overlay keeps intercepting clicks. */
+[hidden] { display: none !important; }
+
 :root {
   --taskbar-h: 48px;
   --win-radius: 12px;
@@ -48,6 +53,30 @@ body {
 .boot-tip { color: var(--text-dim); font-size: 13px; }
 @keyframes boot { to { width: 100%; } }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* ---- Lock screen --------------------------------------------------------- */
+#lock {
+  position: fixed; inset: 0; z-index: 900;
+  display: grid; place-content: center; justify-items: center; gap: 40px;
+  background: var(--wall); background-size: cover;
+}
+#lock::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.28); backdrop-filter: blur(2px); }
+.lock-clock, .lock-card { position: relative; z-index: 1; text-align: center; }
+.lock-time { font-size: 84px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px rgba(0,0,0,.4); }
+.lock-date { font-size: 18px; color: #e7ebf0cc; margin-top: 2px; }
+.lock-card { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.lock-avatar {
+  width: 84px; height: 84px; border-radius: 50%; background: var(--accent);
+  display: grid; place-content: center; font-size: 38px; font-weight: 700; color: #fff;
+  box-shadow: 0 8px 30px rgba(0,0,0,.4);
+}
+.lock-user { font-size: 22px; font-weight: 600; }
+#lock-enter {
+  margin-top: 4px; padding: 10px 22px; border: none; border-radius: 10px;
+  background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+#lock-enter:hover { filter: brightness(1.1); }
+.lock-hint { font-size: 13px; color: #e7ebf0aa; }
 
 /* ---- Desktop ------------------------------------------------------------- */
 #desktop { position: fixed; inset: 0; }
