@@ -1,47 +1,43 @@
-# AkshOS 🪟
+# akshOS
 
-A tiny **operating system that runs in your browser** — draggable windows, a real terminal, a notepad, a calculator, a file explorer, Snake, and a wallpaper switcher. No installs, no accounts, no build step. Just open `index.html`.
+a little desktop that runs in a browser tab. open the link, drag some windows around, scribble in paint, lose at snake. no installs, no login, nothing to sign up for.
 
-Built by Akshaj for the [Hack Club Stardance](https://stardance.hackclub.com) **WebOS** mission.
+![akshOS with the terminal, paint and snake open](screenshot.png)
 
-**▶ Live: https://downbeatfoil.github.io/webos/**
+**▶ [open akshOS](https://downbeatfoil.github.io/webos/)**
 
-![AkshOS screenshot](webos-demo.png)
+## what's inside
 
-## Features
+- windows you can drag, resize, minimise, maximise and stack, with a taskbar and a start menu
+- a terminal that runs real commands — `help`, `open snake`, `theme mint`, `note`, and a couple of easter eggs worth finding
+- paint, with a colour palette, brush sizes, an eraser and a save-to-png button
+- sticky notes you drop anywhere by right-clicking the desktop, and they stay put between visits
+- the usual desk stuff too: notepad, calculator, a file explorer and a clock
+- snake, with a high score that sticks around
+- six warm themes, and it remembers the one you picked
 
-- **Draggable, resizable windows** with minimize / maximize / close and a taskbar
-- **Terminal** with real commands: `help`, `about`, `whoami`, `date`, `echo`, `ls`, `apps`, `open <app>`, `theme <name>`, `joke`, `clear` (with command history via ↑/↓)
-- **Notepad** that autosaves to your browser (`localStorage`)
-- **Calculator** — full arithmetic with a keypad
-- **File explorer** with a little home folder
-- **Clock** app + a live taskbar clock
-- **🐍 Snake** — a built-in game that saves your high score
-- **Theme switcher** — 6 wallpapers, remembered between visits (⚙️ Settings, or the 🎨 tray icon)
-- A **Start menu** and double-click desktop icons
+## quick start
 
-Original features beyond a basic windowing guide: the working terminal, the Snake game, notepad persistence, and the theme system.
-
-## How it's built
-
-Plain HTML + CSS + JavaScript, no frameworks or dependencies.
-
-```
-index.html   # boot screen, desktop, taskbar, start menu
-style.css    # wallpapers (CSS variables), window chrome, per-app styles
-app.js       # window manager + every app + themes + persistence
-```
-
-The window manager (`WM` in `app.js`) handles creating windows, dragging by the title bar (pointer events), resizing from the corner, focus/z-index, minimize, maximize, and the taskbar. Each app is an entry in the `APPS` registry that renders its own DOM into a window body.
-
-## Run locally
-
-It's fully static — no server needed. Either open `index.html` directly, or:
+it's just static files, so any web server does the job:
 
 ```bash
-python -m http.server 8000   # then visit http://localhost:8000
+git clone https://github.com/Downbeatfoil/webos.git
+cd webos
+python -m http.server 8000
 ```
 
-## License
+then open `http://localhost:8000`. no build step, no dependencies, no keys.
 
-MIT
+## how it works
+
+the whole thing is one `index.html`, one `style.css` and one `app.js` in plain javascript. no framework, no bundler.
+
+a small window manager keeps every open app in a map and hands out z-index on click, so the window you touched jumps to the front. dragging and resizing run on pointer events instead of mouse events, so a trackpad and a touchscreen both feel right. each app renders its own little chunk of dom into a window body, which is why adding paint was mostly writing paint and not fighting the plumbing.
+
+anything worth keeping goes into localStorage: your notes, your sticky notes, the theme, the snake high score. close the tab, come back, and the desktop looks the way you left it.
+
+the look is on purpose. flat panels, thick borders and hard drop shadows instead of the usual glassy blur, because i wanted it to feel like something a person drew rather than a default.
+
+## credits
+
+made by akshaj. the two typefaces are space grotesk and space mono from google fonts. everything else is hand-written html, css and vanilla js.

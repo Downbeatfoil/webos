@@ -45,10 +45,10 @@
       const resize = el("div", { className: "resize-handle" });
       const head = el("div", { className: "win-head" });
       const lights = el("div", { className: "win-lights" });
-      const closeBtn = el("button", { className: "light close", title: "Close" });
-      const minBtn = el("button", { className: "light min", title: "Minimize" });
-      const maxBtn = el("button", { className: "light max", title: "Maximize" });
-      lights.append(closeBtn, minBtn, maxBtn);
+      const closeBtn = el("button", { className: "light close", title: "close", textContent: "✕" });
+      const minBtn = el("button", { className: "light min", title: "minimize", textContent: "–" });
+      const maxBtn = el("button", { className: "light max", title: "maximize", textContent: "▢" });
+      lights.append(minBtn, maxBtn, closeBtn);
       const title = el("div", { className: "win-title" },
         el("span", { className: "wt-ico", textContent: app.icon }),
         el("span", { textContent: app.title }));
@@ -204,7 +204,7 @@
   // -------------------------------------------------------------------------
   const APPS = {
     terminal: {
-      title: "Terminal", icon: "⌨️", width: 520, height: 340,
+      title: "terminal", icon: "⌨️", width: 520, height: 340,
       render(body) {
         const term = el("div", { className: "terminal" });
         const output = el("div");
@@ -221,20 +221,22 @@
           output.append(el("div", { className: "line " + cls, textContent: text }));
           term.scrollTop = term.scrollHeight;
         };
-        print("AkshOS Terminal — type 'help' to get started.");
+        print("akshOS terminal. type 'help' to get started.");
         print("");
 
         const history = [];
         let hIdx = 0;
 
         const commands = {
-          help: () => "Commands: help, about, whoami, date, echo <text>, ls, open <app>, apps, theme <name>, joke, clear",
-          about: () => "AkshOS 1.0 — a web desktop built by Akshaj for Hack Club Stardance.",
+          help: () => "commands: help, about, whoami, date, echo <text>, ls, open <app>, apps, note, theme <name>, joke, sudo, clear",
+          about: () => "akshOS 1.0 — a little web desktop made by akshaj.",
           whoami: () => "akshaj",
           date: () => new Date().toString(),
           echo: (args) => args.join(" "),
-          ls: () => "Documents  Pictures  Projects  readme.txt  todo.txt",
+          ls: () => "documents  pictures  projects  readme.txt  todo.txt",
           apps: () => Object.keys(APPS).join("  "),
+          note: () => { newSticky(); return "dropped a sticky note on the desktop."; },
+          sudo: () => "nice try — you're already root around here 🙂",
           open: (args) => {
             const id = (args[0] || "").toLowerCase();
             if (APPS[id]) { WM.open(id); return "Opening " + id + "…"; }
@@ -271,7 +273,7 @@
     },
 
     notepad: {
-      title: "Notepad", icon: "📝", width: 460, height: 340,
+      title: "notepad", icon: "📝", width: 460, height: 340,
       render(body) {
         const wrap = el("div", { className: "notepad" });
         const ta = el("textarea", { spellcheck: false, placeholder: "Start typing… your notes autosave to this browser." });
@@ -290,7 +292,7 @@
     },
 
     calculator: {
-      title: "Calculator", icon: "🧮", width: 260, height: 340,
+      title: "calculator", icon: "🧮", width: 260, height: 340,
       render(body) {
         const wrap = el("div", { className: "calc" });
         const screen = el("div", { className: "calc-screen", textContent: "0" });
@@ -338,7 +340,7 @@
     },
 
     files: {
-      title: "Files", icon: "📁", width: 460, height: 320,
+      title: "files", icon: "📁", width: 460, height: 320,
       render(body) {
         const items = [
           { icon: "📁", name: "Documents", open: () => WM.open("notepad") },
@@ -365,7 +367,7 @@
     },
 
     settings: {
-      title: "Settings", icon: "⚙️", width: 380, height: 320,
+      title: "settings", icon: "⚙️", width: 380, height: 340,
       render(body) {
         const wrap = el("div", { className: "settings" });
         const section = el("div");
@@ -376,7 +378,7 @@
           for (const t of THEMES) {
             const sw = el("div", { className: "theme-swatch", textContent: t.label });
             sw.style.background = t.css;
-            if (document.body.dataset.theme === t.id || (!document.body.dataset.theme && t.id === "ocean")) sw.classList.add("active");
+            if (document.body.dataset.theme === t.id || (!document.body.dataset.theme && t.id === "sand")) sw.classList.add("active");
             sw.addEventListener("click", () => { setTheme(t.id); paint(); });
             grid.append(sw);
           }
@@ -395,7 +397,7 @@
     },
 
     clock: {
-      title: "Clock", icon: "🕐", width: 300, height: 200,
+      title: "clock", icon: "🕐", width: 300, height: 200,
       render(body) {
         const wrap = el("div", { className: "clock-app" });
         const time = el("div", { className: "clock-time" });
@@ -416,7 +418,7 @@
     },
 
     snake: {
-      title: "Snake", icon: "🐍", width: 360, height: 420,
+      title: "snake", icon: "🐍", width: 360, height: 420,
       render(body) {
         const wrap = el("div", { className: "snake-wrap" });
         const info = el("div", { className: "snake-info" });
@@ -490,23 +492,91 @@
       },
     },
 
+    paint: {
+      title: "paint", icon: "🎨", width: 440, height: 380,
+      render(body) {
+        const wrap = el("div", { className: "paint" });
+        const tools = el("div", { className: "paint-tools" });
+        const swatches = el("div", { className: "paint-swatches" });
+        const colors = ["#201d1a", "#ff5a3c", "#ffd23f", "#12897a", "#2f6fd6", "#7d4bd1", "#e84a8a", "#fffdf5"];
+        let color = colors[0];
+        for (const c of colors) {
+          const sw = el("button", { className: "paint-swatch" + (c === color ? " active" : "") });
+          sw.style.background = c;
+          sw.addEventListener("click", () => {
+            color = c; erasing = false;
+            [...swatches.children].forEach(x => x.classList.remove("active"));
+            sw.classList.add("active");
+          });
+          swatches.append(sw);
+        }
+        const size = el("input", { type: "range", min: 1, max: 40, value: 6, title: "brush size" });
+        const eraseBtn = el("button", { className: "paint-btn", textContent: "eraser" });
+        const clearBtn = el("button", { className: "paint-btn", textContent: "clear" });
+        const saveBtn = el("button", { className: "paint-btn", textContent: "save png" });
+        tools.append(swatches, size, eraseBtn, clearBtn, saveBtn);
+        const canvas = el("canvas", { width: 420, height: 300 });
+        wrap.append(tools, canvas);
+        body.append(wrap);
+
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fffdf5"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        let drawing = false, erasing = false, last = null;
+
+        // keep the drawing buffer sized to the element so strokes land under the cursor
+        const fit = () => {
+          const snap = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const r = canvas.getBoundingClientRect();
+          if (r.width && r.height && (canvas.width !== (r.width | 0) || canvas.height !== (r.height | 0))) {
+            const tmp = document.createElement("canvas");
+            tmp.width = canvas.width; tmp.height = canvas.height;
+            tmp.getContext("2d").putImageData(snap, 0, 0);
+            canvas.width = r.width | 0; canvas.height = r.height | 0;
+            ctx.fillStyle = "#fffdf5"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(tmp, 0, 0);
+            ctx.lineCap = "round"; ctx.lineJoin = "round";
+          }
+        };
+        const pos = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+        canvas.addEventListener("pointerdown", (e) => { fit(); drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); });
+        canvas.addEventListener("pointermove", (e) => {
+          if (!drawing) return;
+          const p = pos(e);
+          ctx.strokeStyle = erasing ? "#fffdf5" : color;
+          ctx.lineWidth = +size.value * (erasing ? 2 : 1);
+          ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+          last = p;
+        });
+        canvas.addEventListener("pointerup", () => { drawing = false; });
+        eraseBtn.addEventListener("click", () => { erasing = !erasing; eraseBtn.textContent = erasing ? "drawing" : "eraser"; });
+        clearBtn.addEventListener("click", () => { ctx.fillStyle = "#fffdf5"; ctx.fillRect(0, 0, canvas.width, canvas.height); });
+        saveBtn.addEventListener("click", () => {
+          const a = el("a", { href: canvas.toDataURL("image/png"), download: "akshos-doodle.png" });
+          a.click();
+        });
+        setTimeout(fit, 40);
+      },
+    },
+
     about: {
-      title: "About AkshOS", icon: "ℹ️", width: 440, height: 340,
+      title: "about akshOS", icon: "ℹ️", width: 450, height: 360,
       render(body) {
         const wrap = el("div", { className: "about" });
         wrap.innerHTML = `
-          <h2>🪟 AkshOS <span class="muted">1.0</span></h2>
-          <div class="muted">A tiny operating system that runs entirely in your browser.</div>
+          <h2>🖥️ akshOS <span class="muted">1.0</span></h2>
+          <div class="muted">a little desktop that lives in a browser tab. no installs, no logins.</div>
           <ul>
-            <li>Draggable, resizable, minimizable windows</li>
-            <li>Terminal with real commands (try <code>help</code>)</li>
-            <li>Notepad that autosaves, Calculator, File explorer, Clock</li>
-            <li>🐍 Snake — a built-in game with a high score</li>
-            <li>Theme switcher with 6 wallpapers (⚙️ Settings, or 🎨 in the tray)</li>
+            <li>windows you can drag, resize, minimise and maximise</li>
+            <li>a terminal that actually runs commands — try <code>help</code></li>
+            <li>notepad, calculator, a file explorer and a clock</li>
+            <li>🎨 paint and 🐍 snake to mess around with</li>
+            <li>right-click the desktop to drop a sticky note anywhere</li>
+            <li>six warm themes (⚙️ settings, or the 🎨 button in the tray)</li>
           </ul>
           <p style="margin-top:12px" class="muted">
-            Built by Akshaj for <a href="https://stardance.hackclub.com" target="_blank" rel="noopener">Hack Club Stardance</a>.
-            Source on <a href="https://github.com/Downbeatfoil/webos" target="_blank" rel="noopener">GitHub</a>.
+            made by akshaj. living on <a href="https://downbeatfoil.github.io/webos/" target="_blank" rel="noopener">the web</a>,
+            code on <a href="https://github.com/Downbeatfoil/webos" target="_blank" rel="noopener">github</a>.
           </p>`;
         body.append(wrap);
       },
@@ -517,17 +587,17 @@
   // Themes
   // -------------------------------------------------------------------------
   const THEMES = [
-    { id: "ocean", label: "Ocean", css: "linear-gradient(135deg,#1e3c72,#6a3093)" },
-    { id: "sunset", label: "Sunset", css: "linear-gradient(135deg,#ff6e7f,#bfe9ff)" },
-    { id: "forest", label: "Forest", css: "linear-gradient(135deg,#134e5e,#71b280)" },
-    { id: "grape", label: "Grape", css: "linear-gradient(135deg,#41295a,#2f0743)" },
-    { id: "candy", label: "Candy", css: "linear-gradient(135deg,#f6d365,#fda085)" },
-    { id: "mono", label: "Mono", css: "linear-gradient(135deg,#232526,#414345)" },
+    { id: "sand", label: "sand", css: "#e7d3ad" },
+    { id: "mint", label: "mint", css: "#bfe3cf" },
+    { id: "tomato", label: "tomato", css: "#f4b4a3" },
+    { id: "grape", label: "grape", css: "#d6c6ec" },
+    { id: "sky", label: "sky", css: "#b9d6ef" },
+    { id: "noir", label: "noir", css: "#cbc7bd" },
   ];
   function setTheme(id) {
     const t = THEMES.find(x => x.id === id);
     if (!t) return false;
-    if (id === "ocean") delete document.body.dataset.theme; else document.body.dataset.theme = id;
+    if (id === "sand") delete document.body.dataset.theme; else document.body.dataset.theme = id;
     store.set("theme", id);
     return true;
   }
@@ -542,7 +612,7 @@
   // -------------------------------------------------------------------------
   // Desktop icons + start menu + taskbar
   // -------------------------------------------------------------------------
-  const DESKTOP_APPS = ["terminal", "notepad", "calculator", "files", "snake", "settings"];
+  const DESKTOP_APPS = ["terminal", "notepad", "calculator", "paint", "files", "snake", "settings"];
 
   function buildDesktopIcons() {
     const wrap = $("#desktop-icons");
@@ -585,7 +655,7 @@
       }
     });
     $("#tray-theme").addEventListener("click", () => {
-      const cur = document.body.dataset.theme || "ocean";
+      const cur = document.body.dataset.theme || "sand";
       const idx = THEMES.findIndex(t => t.id === cur);
       setTheme(THEMES[(idx + 1) % THEMES.length].id);
     });
@@ -599,6 +669,94 @@
   // -------------------------------------------------------------------------
   // Boot
   // -------------------------------------------------------------------------
+  // -------------------------------------------------------------------------
+  // Sticky notes — little draggable notes that live on the desktop and persist.
+  // -------------------------------------------------------------------------
+  const STICKY_COLORS = ["#fff7a8", "#b8f2c9", "#ffd0d6", "#cfe3ff", "#ffe1b0"];
+
+  function saveStickies() {
+    const notes = [...document.querySelectorAll(".sticky")].map((s) => ({
+      x: parseInt(s.style.left, 10), y: parseInt(s.style.top, 10),
+      color: s.style.background, text: s.querySelector("textarea").value,
+    }));
+    store.set("stickies", notes);
+  }
+
+  function renderSticky(data) {
+    const note = el("div", { className: "sticky" });
+    note.style.left = (data.x ?? 140) + "px";
+    note.style.top = (data.y ?? 120) + "px";
+    note.style.background = data.color || STICKY_COLORS[0];
+    const head = el("div", { className: "sticky-head" });
+    const x = el("button", { className: "sticky-x", textContent: "✕", title: "delete note" });
+    head.append(x);
+    const ta = el("textarea", { placeholder: "note to self…" });
+    ta.value = data.text || "";
+    note.append(head, ta);
+    $("#desktop").append(note);
+
+    let sx, sy, ox, oy, drag = false;
+    head.addEventListener("pointerdown", (e) => {
+      drag = true; sx = e.clientX; sy = e.clientY; ox = note.offsetLeft; oy = note.offsetTop;
+      head.setPointerCapture(e.pointerId);
+    });
+    head.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const area = $("#desktop").getBoundingClientRect();
+      note.style.left = Math.max(0, Math.min(ox + (e.clientX - sx), area.width - 60)) + "px";
+      note.style.top = Math.max(0, Math.min(oy + (e.clientY - sy), area.height - 60)) + "px";
+    });
+    head.addEventListener("pointerup", () => { drag = false; saveStickies(); });
+    let t;
+    ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(saveStickies, 300); });
+    x.addEventListener("click", () => { note.remove(); saveStickies(); });
+    return note;
+  }
+
+  function newSticky(x, y) {
+    renderSticky({ x, y, color: STICKY_COLORS[Math.floor(Math.random() * STICKY_COLORS.length)] });
+    saveStickies();
+  }
+
+  function loadStickies() { store.get("stickies", []).forEach(renderSticky); }
+
+  // -------------------------------------------------------------------------
+  // Right-click context menu on the desktop
+  // -------------------------------------------------------------------------
+  function buildContextMenu() {
+    const desktop = $("#desktop");
+    let menu = null;
+    const close = () => { if (menu) { menu.remove(); menu = null; } };
+
+    desktop.addEventListener("contextmenu", (e) => {
+      if (e.target.closest(".window, .sticky, #taskbar, #start-menu")) return;
+      e.preventDefault();
+      close();
+      menu = el("div", { className: "context-menu" });
+      const items = [
+        ["🗒️", "new sticky note", () => newSticky(e.clientX - 20, e.clientY - 10)],
+        ["🎨", "next wallpaper", () => $("#tray-theme").click()],
+        ["sep"],
+        ["⌨️", "open terminal", () => WM.open("terminal")],
+        ["ℹ️", "about akshOS", () => WM.open("about")],
+      ];
+      for (const it of items) {
+        if (it[0] === "sep") { menu.append(el("div", { className: "ctx-sep" })); continue; }
+        const [ico, label, fn] = it;
+        const row = el("div", { className: "ctx-item" },
+          el("span", { textContent: ico }), el("span", { textContent: label }));
+        row.addEventListener("click", () => { fn(); close(); });
+        menu.append(row);
+      }
+      const area = desktop.getBoundingClientRect();
+      menu.style.left = Math.min(e.clientX, area.width - 210) + "px";
+      menu.style.top = Math.min(e.clientY, area.height - 220) + "px";
+      desktop.append(menu);
+    });
+
+    document.addEventListener("pointerdown", (e) => { if (menu && !menu.contains(e.target)) close(); });
+  }
+
   function showLock() {
     const lock = $("#lock");
     lock.hidden = false;
@@ -624,9 +782,11 @@
   }
 
   function boot() {
-    setTheme(store.get("theme", "ocean"));
+    setTheme(store.get("theme", "sand"));
     buildDesktopIcons();
     buildStartMenu();
+    buildContextMenu();
+    loadStickies();
     wireChrome();
     setTimeout(() => {
       $("#boot").style.opacity = "0";

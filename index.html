@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AkshOS — a web desktop</title>
-  <meta name="description" content="AkshOS: a tiny operating system that runs in your browser. Draggable windows, a terminal, notepad, calculator, a file explorer, Snake, and a theme switcher." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪟</text></svg>" />
+  <title>akshOS — a little web desktop</title>
+  <meta name="description" content="akshOS: a little desktop that runs in a browser tab. draggable windows, a terminal, paint, sticky notes, snake, a notepad, calculator, file explorer and a clock." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖥️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- Boot screen -->
   <div id="boot">
-    <div class="boot-logo">🪟</div>
-    <div class="boot-name">AkshOS</div>
+    <div class="boot-logo">🖥️</div>
+    <div class="boot-name">akshOS</div>
     <div class="boot-bar"><div class="boot-bar-fill"></div></div>
-    <div class="boot-tip">booting your web desktop…</div>
+    <div class="boot-tip">warming up the desktop…</div>
   </div>
 
   <!-- Lock / login screen -->
@@ -24,10 +27,10 @@
       <div class="lock-date" id="lock-date"></div>
     </div>
     <div class="lock-card">
-      <div class="lock-avatar">A</div>
-      <div class="lock-user">Akshaj</div>
-      <button id="lock-enter">Enter AkshOS</button>
-      <div class="lock-hint">click, or press Enter ↵</div>
+      <div class="lock-avatar">a</div>
+      <div class="lock-user">akshaj</div>
+      <button id="lock-enter">enter akshOS</button>
+      <div class="lock-hint">click, or hit enter ↵</div>
     </div>
   </div>
 
@@ -41,20 +44,20 @@
     <!-- Start menu -->
     <div id="start-menu" hidden>
       <div class="start-head">
-        <div class="start-avatar">A</div>
+        <div class="start-avatar">a</div>
         <div>
-          <div class="start-user">Akshaj</div>
-          <div class="start-sub">AkshOS 1.0</div>
+          <div class="start-user">akshaj</div>
+          <div class="start-sub">akshOS 1.0</div>
         </div>
       </div>
       <div id="start-apps"></div>
-      <button class="start-power" data-action="about">ℹ️ About AkshOS</button>
+      <button class="start-power" data-action="about">ℹ️ about akshOS</button>
     </div>
 
     <!-- Taskbar -->
     <footer id="taskbar">
       <button id="start-btn" title="Start">
-        <span class="start-glyph">🪟</span> Start
+        <span class="start-glyph">🖥️</span> start
       </button>
       <div id="task-buttons"></div>
       <div id="tray">
